@@ -83,7 +83,7 @@ export async function cancelUpload(id: string): Promise<void> {
 	await failRun(id, 'The upload was cancelled.');
 }
 
-/** Tells a Twitter archive from a my-tweets export by looking at the zip's entries. */
+/** Tells a Twitter archive from a Tweetstash export by looking at the zip's entries. */
 async function detectKind(path: string): Promise<ImportKind> {
 	const zip = await openZip(path);
 	try {
@@ -98,7 +98,7 @@ async function detectKind(path: string): Promise<ImportKind> {
 		}
 		if ([...zip.entries.keys()].some((name) => /^([^/]+\/)?data\/account\.js$/.test(name)))
 			return 'twitter-archive';
-		throw new ImportFormatError('This zip is neither a Twitter archive nor a my-tweets export.');
+		throw new ImportFormatError('This zip is neither a Twitter archive nor a Tweetstash export.');
 	} finally {
 		zip.close();
 	}

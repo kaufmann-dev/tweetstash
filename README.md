@@ -1,4 +1,4 @@
-# My Tweets
+# Tweetstash
 
 [Run Locally](#run-locally) · [Importing Data](#importing-data) · [Exporting](#exporting) ·
 [Configuration](#configuration) · [Development](#development) ·
@@ -34,7 +34,7 @@ Requires Node 26, pnpm 12, and Podman.
    ```
 
    Fill in the values described in [Configuration](#configuration). For local development use
-   `DATABASE_URL="postgres://postgres:postgres@localhost:5432/my_tweets"` and
+   `DATABASE_URL="postgres://postgres:postgres@localhost:5432/tweetstash"` and
    `ORIGIN="http://localhost:5173"`.
 
 2. Start PostgreSQL and create the database:
@@ -45,7 +45,7 @@ Requires Node 26, pnpm 12, and Podman.
      --publish 5432:5432 \
      --volume postgres-sveltekit-data:/var/lib/postgresql/data \
      --detach postgres:18-alpine
-   podman exec postgres-sveltekit createdb -U postgres my_tweets
+   podman exec postgres-sveltekit createdb -U postgres tweetstash
    ```
 
    If the `postgres-sveltekit` container already exists, run `podman start postgres-sveltekit`
@@ -96,9 +96,9 @@ own entry. Upload `legacy.bundle.zip` on the **Import** page.
 
 The **Export** page offers two downloads, both streamed without buffering:
 
-- **Full archive** (`my-tweets-YYYY-MM-DD.zip`): all tweets and media. Upload it on the Import
+- **Full archive** (`tweetstash-YYYY-MM-DD.zip`): all tweets and media. Upload it on the Import
   page to restore everything.
-- **Tweets only** (`my-tweets-YYYY-MM-DD.json`): one JSON document with all accounts and tweets,
+- **Tweets only** (`tweetstash-YYYY-MM-DD.json`): one JSON document with all accounts and tweets,
   without media. It cannot be imported.
 
 The full archive and the legacy bundle share one format (version 1):

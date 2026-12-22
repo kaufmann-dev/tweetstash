@@ -30,13 +30,13 @@
 </script>
 
 <svelte:head>
-	<title>Sign in · My Tweets</title>
+	<title>Sign in · Tweetstash</title>
 </svelte:head>
 
 <div class="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10">
 	<Card.Root class="w-full max-w-sm">
 		<Card.Header>
-			<Card.Title>My Tweets</Card.Title>
+			<Card.Title>Tweetstash</Card.Title>
 			<Card.Description>Sign in to browse your tweet archive.</Card.Description>
 		</Card.Header>
 		<Card.Content class="flex flex-col gap-4">

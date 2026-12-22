@@ -98,7 +98,7 @@ async function* allMediaFiles(): AsyncGenerator<MediaFileSource> {
 }
 
 export function exportFileName(extension: 'zip' | 'json'): string {
-	return `my-tweets-${new Date().toISOString().slice(0, 10)}.${extension}`;
+	return `tweetstash-${new Date().toISOString().slice(0, 10)}.${extension}`;
 }
 
 /** The full export: a bundle zip with all tweets and media, importable on /import. */

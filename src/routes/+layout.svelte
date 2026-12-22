@@ -13,7 +13,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>My Tweets</title>
+	<title>Tweetstash</title>
 </svelte:head>
 
 <ModeWatcher />

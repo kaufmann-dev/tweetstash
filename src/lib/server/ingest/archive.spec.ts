@@ -184,7 +184,7 @@ describe('bundle', () => {
 			'data/tweets_media/200-PHOTO1.jpg': Buffer.from('jpeg-bytes')
 		});
 		const archive = await readTwitterArchive(archivePath);
-		const directory = await mkdtemp(join(tmpdir(), 'my-tweets-bundle-'));
+		const directory = await mkdtemp(join(tmpdir(), 'tweetstash-bundle-'));
 		const bundlePath = join(directory, 'out.zip');
 		try {
 			await pipeline(
@@ -214,8 +214,8 @@ describe('bundle', () => {
 		}
 	});
 
-	it('rejects zips without a my-tweets manifest', async () => {
+	it('rejects zips without a Tweetstash manifest', async () => {
 		const path = await writeTestZip({ 'manifest.json': '{"format":"other"}' });
-		await expect(readBundle(path)).rejects.toThrow(/not a my-tweets export/);
+		await expect(readBundle(path)).rejects.toThrow(/not a Tweetstash export/);
 	});
 });

@@ -32,7 +32,7 @@
 </script>
 
 <svelte:head>
-	<title>{message.title} · My Tweets</title>
+	<title>{message.title} · Tweetstash</title>
 </svelte:head>
 
 <div class="flex min-h-dvh items-center justify-center px-4 py-10">

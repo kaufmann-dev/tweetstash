@@ -18,7 +18,7 @@ const startSchema = z.object({
 		.max(64 * 1024 ** 3)
 });
 
-/** Starts a chunked upload of a Twitter archive or my-tweets export. */
+/** Starts a chunked upload of a Twitter archive or Tweetstash export. */
 export const POST: RequestHandler = async ({ request }) => {
 	requireUser();
 	const parsed = startSchema.safeParse(await request.json().catch(() => null));

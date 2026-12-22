@@ -35,7 +35,7 @@
 <div class="min-h-dvh">
 	<header class="sticky top-0 z-10 border-b bg-background">
 		<div class="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
-			<a href={resolve('/(app)')} class="mr-2 hidden font-semibold sm:block">My Tweets</a>
+			<a href={resolve('/(app)')} class="mr-2 hidden font-semibold sm:block">Tweetstash</a>
 			<nav class="flex min-w-0 flex-1 items-center gap-1" aria-label="Main">
 				{#each links as link (link.href)}
 					<Button

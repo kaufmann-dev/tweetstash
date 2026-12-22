@@ -7,7 +7,7 @@ import yazl from 'yazl';
 
 /** Writes a zip with the given entries to a fresh temporary directory and returns its path. */
 export async function writeTestZip(entries: Record<string, string | Buffer>): Promise<string> {
-	const directory = await mkdtemp(join(tmpdir(), 'my-tweets-test-'));
+	const directory = await mkdtemp(join(tmpdir(), 'tweetstash-test-'));
 	const path = join(directory, 'test.zip');
 	const zip = new yazl.ZipFile();
 	for (const [name, content] of Object.entries(entries)) {

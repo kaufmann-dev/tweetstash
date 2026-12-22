@@ -415,7 +415,7 @@
 				{:else}
 					<Empty.Title>No tweets yet</Empty.Title>
 					<Empty.Description>
-						Import a Twitter archive or a my-tweets export to fill your archive.
+						Import a Twitter archive or a Tweetstash export to fill your archive.
 					</Empty.Description>
 				{/if}
 			</Empty.Header>

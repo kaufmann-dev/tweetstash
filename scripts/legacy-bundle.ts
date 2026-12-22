@@ -1,5 +1,5 @@
 /**
- * Converts a folder of old Twitter backups into one my-tweets bundle that can be uploaded on /import.
+ * Converts a folder of old Twitter backups into one Tweetstash bundle that can be uploaded on /import.
  *
  *   pnpm legacy:bundle <backup-dir> <out.bundle.zip>
  *

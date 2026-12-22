@@ -19,6 +19,7 @@ import { openZip } from './zip.ts';
  *   tweets.json    JSON array of NormalizedTweet (with media and raw), one item per line
  *   media/<file>   media files referenced by tweets[].media[].fileName
  */
+/** Predates the rename to Tweetstash; changing it would make existing exports unimportable. */
 export const BUNDLE_FORMAT = 'my-tweets';
 export const BUNDLE_VERSION = 1;
 
@@ -149,7 +150,7 @@ export interface ParsedBundle {
 	close(): void;
 }
 
-/** Recognizes a my-tweets bundle by its manifest without reading the rest of the zip. */
+/** Recognizes a Tweetstash bundle by its manifest without reading the rest of the zip. */
 export function isBundleManifest(value: unknown): boolean {
 	return (value as { format?: unknown } | null)?.format === BUNDLE_FORMAT;
 }
@@ -158,7 +159,7 @@ export async function readBundle(zipPath: string): Promise<ParsedBundle> {
 	const zip = await openZip(zipPath);
 	try {
 		if (!zip.entries.has('manifest.json'))
-			throw new ImportFormatError('This zip is not a my-tweets export.');
+			throw new ImportFormatError('This zip is not a Tweetstash export.');
 		let manifestValue: unknown;
 		try {
 			manifestValue = JSON.parse(await zip.readText('manifest.json'));
@@ -171,7 +172,7 @@ export async function readBundle(zipPath: string): Promise<ParsedBundle> {
 			throw new ImportFormatError(
 				isBundleManifest(manifestValue) && version !== BUNDLE_VERSION
 					? `This export uses format version ${String(version)}, but only version ${BUNDLE_VERSION} is supported.`
-					: 'This zip is not a my-tweets export.'
+					: 'This zip is not a Tweetstash export.'
 			);
 		}
 		for (const name of ['accounts.json', 'tweets.json']) {

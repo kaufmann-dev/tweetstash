@@ -71,7 +71,7 @@
 			<Card.Title>Import</Card.Title>
 			<Card.Description>
 				Upload the zip from X (Settings → Your account → Download an archive of your data), or a
-				my-tweets export to restore a backup. Tweets are merged by id; nothing in your archive is
+				Tweetstash export to restore a backup. Tweets are merged by id; nothing in your archive is
 				removed.
 			</Card.Description>
 		</Card.Header>
@@ -163,7 +163,7 @@
 									<span class="block truncate" title={item.fileName}>{item.fileName}</span>
 									<span class="text-xs text-muted-foreground">
 										{item.kind === 'bundle'
-											? 'my-tweets export'
+											? 'Tweetstash export'
 											: item.kind === 'twitter-archive'
 												? 'Twitter archive'
 												: formatBytes(item.size)}
