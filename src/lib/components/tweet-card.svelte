@@ -101,7 +101,7 @@
 						href={segment.href}
 						target="_blank"
 						rel="external noopener noreferrer"
-						class="text-primary-ink hover:underline"
+						class="text-sky-700 hover:underline dark:text-sky-400"
 					>
 						{segment.value}
 					</a>
