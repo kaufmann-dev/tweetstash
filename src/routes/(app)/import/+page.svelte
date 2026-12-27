@@ -30,8 +30,13 @@
 
 	async function watch(id: string) {
 		while (!destroyed) {
-			run = await fetchImportRun(id);
-			if (run.status === 'done' || run.status === 'failed') break;
+			try {
+				run = await fetchImportRun(id);
+			} catch (error) {
+				// The import goes on without the browser, so a dropped connection only delays the progress.
+				if (!(error instanceof TypeError)) throw error;
+			}
+			if (run?.status === 'done' || run?.status === 'failed') break;
 			await new Promise((resolve) => setTimeout(resolve, 1500));
 		}
 	}
