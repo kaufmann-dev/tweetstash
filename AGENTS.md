@@ -50,7 +50,7 @@ pnpm legacy:bundle <backup-dir> <out.bundle.zip>   # Convert old archives/xlsx i
 - **Database**: Drizzle with PostgreSQL
 - **Auth**: Better Auth with the `genericOAuth` plugin (OIDC via Pocket ID); email/password sign-in is disabled
 - **Forms**: SvelteKit remote functions (`form`) and Zod
-- **Email**: Resend and `better-svelte-email`
+- **Email**: Resend and `better-svelte-email`; install them with the first email feature
 - **i18n**: Paraglide
 - **Testing**: Vitest
 
