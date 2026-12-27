@@ -214,6 +214,34 @@ describe('bundle', () => {
 		}
 	});
 
+	it('reads tweets that contain Unicode line separators', async () => {
+		const archivePath = await writeTestZip({
+			'data/account.js': account,
+			'data/tweets.js': ytd('tweets', [
+				{ tweet: { ...replyTweet.tweet, full_text: 'one\u2028two\u2029three' } }
+			])
+		});
+		const archive = await readTwitterArchive(archivePath);
+		archive.close();
+		const directory = await mkdtemp(join(tmpdir(), 'tweetstash-bundle-'));
+		const bundlePath = join(directory, 'out.zip');
+		await pipeline(
+			createBundleStream({
+				counts: { accounts: 1, tweets: 1, media: 0 },
+				accounts: [archive.account],
+				tweets: archive.tweets,
+				mediaFiles: []
+			}),
+			createWriteStream(bundlePath)
+		);
+		const bundle = await readBundle(bundlePath);
+		try {
+			expect(await Array.fromAsync(bundle.tweets())).toEqual(archive.tweets);
+		} finally {
+			bundle.close();
+		}
+	});
+
 	it('rejects zips without a Tweetstash manifest', async () => {
 		const path = await writeTestZip({ 'manifest.json': '{"format":"other"}' });
 		await expect(readBundle(path)).rejects.toThrow(/not a Tweetstash export/);

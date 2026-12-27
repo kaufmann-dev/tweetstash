@@ -1,4 +1,3 @@
-import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import yazl from 'yazl';
 import { z } from 'zod';
@@ -54,6 +53,17 @@ export async function* jsonArrayLines<T>(items: Items<T>): AsyncGenerator<Buffer
 		first = false;
 	}
 	yield Buffer.from(first ? ']\n' : '\n]\n');
+}
+
+/** Splits at `\n` only: `node:readline` also splits at U+2028, which JSON strings may contain. */
+async function* textLines(stream: Readable): AsyncGenerator<string> {
+	let rest = '';
+	for await (const chunk of stream.setEncoding('utf8')) {
+		const lines = (rest + chunk).split('\n');
+		rest = lines.pop()!;
+		yield* lines;
+	}
+	yield rest;
 }
 
 export function createBundleStream(
@@ -188,9 +198,8 @@ export async function readBundle(zipPath: string): Promise<ParsedBundle> {
 		}
 
 		async function* lines<T>(name: string, schema: z.ZodType<T>): AsyncGenerator<T> {
-			const reader = createInterface({ input: await zip.open(name), crlfDelay: Infinity });
 			let lineNumber = 0;
-			for await (const line of reader) {
+			for await (const line of textLines(await zip.open(name))) {
 				lineNumber += 1;
 				let text = line.trim();
 				if (text === '' || text === '[' || text === ']') continue;
