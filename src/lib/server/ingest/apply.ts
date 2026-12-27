@@ -121,9 +121,10 @@ function fingerprint(value: NormalizedTweet): string {
 
 const excluded = (name: string) => sql.raw(`excluded."${name}"`);
 
-const tweetUpdateSet = Object.fromEntries(
+/** Leaves out generated columns: PostgreSQL rejects the whole statement if it assigns one. */
+export const tweetUpdateSet = Object.fromEntries(
 	Object.entries(getTableColumns(tweet))
-		.filter(([key]) => key !== 'id')
+		.filter(([key, column]) => key !== 'id' && !column.generated)
 		.map(([key, column]) => [key, excluded(column.name)])
 );
 
