@@ -17,6 +17,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
+	import { fetchFresh } from '#lib/fetch-fresh.ts';
 	import { formatNumber } from '#lib/format.ts';
 	import {
 		DEFAULT_FILTERS,
@@ -81,9 +82,9 @@
 		loadFailed = false;
 		try {
 			const [first, monthList, accountList] = await Promise.all([
-				listTweets({ ...requested, timeZone, cursor: null }),
-				getTweetMonths({ ...requested, timeZone }),
-				getAccounts()
+				fetchFresh(listTweets({ ...requested, timeZone, cursor: null })),
+				fetchFresh(getTweetMonths({ ...requested, timeZone })),
+				fetchFresh(getAccounts())
 			]);
 			if (current !== latestLoad) return;
 			const months = orderMonths(monthList, requested.sort);
@@ -129,7 +130,7 @@
 		loadingMore = true;
 		loadMoreFailed = false;
 		try {
-			const next = await listTweets({ ...base.filters, timeZone, cursor: nextCursor });
+			const next = await fetchFresh(listTweets({ ...base.filters, timeZone, cursor: nextCursor }));
 			// Ignore the page when the filters changed while it was loading.
 			if (view === base) view = { ...base, pages: [...base.pages, next] };
 		} catch {
@@ -145,12 +146,14 @@
 		loadingPrevious = true;
 		loadPreviousFailed = false;
 		try {
-			const previous = await listTweets({
-				...base.filters,
-				timeZone,
-				cursor: previousCursor,
-				direction: 'previous'
-			});
+			const previous = await fetchFresh(
+				listTweets({
+					...base.filters,
+					timeZone,
+					cursor: previousCursor,
+					direction: 'previous'
+				})
+			);
 			if (view !== base) return;
 			// Keep the tweets on screen in place while the new ones are added above them.
 			const anchor = list?.firstElementChild;
@@ -180,7 +183,7 @@
 		try {
 			// The first month starts at the top; others start at their first tweet in display order.
 			const at = index === 0 ? null : base.filters.sort === 'newest' ? month.end : month.start;
-			const page = await listTweets({ ...base.filters, timeZone, cursor: null, at });
+			const page = await fetchFresh(listTweets({ ...base.filters, timeZone, cursor: null, at }));
 			if (current !== latestLoad) return;
 			view = { ...base, pages: [page], offset: index === 0 ? 0 : (base.offsets[index] ?? 0) };
 			loadMoreFailed = false;

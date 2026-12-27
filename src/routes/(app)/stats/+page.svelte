@@ -10,6 +10,7 @@
 	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import { fetchFresh } from '#lib/fetch-fresh.ts';
 	import { formatDay, formatMonth, formatNumber, lastDayOfMonth } from '#lib/format.ts';
 	import { DEFAULT_FILTERS, filtersToParams, type TweetFilters } from '#lib/tweet-filters.ts';
 	import type { AccountOption, NamedTotal, TweetStats } from '#lib/tweet-types.ts';
@@ -33,8 +34,8 @@
 		loadFailed = false;
 		try {
 			const [nextStats, accountList] = await Promise.all([
-				getTweetStats({ account, timeZone }),
-				getAccounts()
+				fetchFresh(getTweetStats({ account, timeZone })),
+				fetchFresh(getAccounts())
 			]);
 			if (current !== latestLoad) return;
 			stats = nextStats;
