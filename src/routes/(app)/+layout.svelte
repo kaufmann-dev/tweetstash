@@ -42,6 +42,7 @@
 						href={link.href}
 						variant={page.url.pathname === link.href ? 'secondary' : 'ghost'}
 						size="sm"
+						class="max-sm:px-2"
 						aria-current={page.url.pathname === link.href ? 'page' : undefined}
 					>
 						{link.label}
