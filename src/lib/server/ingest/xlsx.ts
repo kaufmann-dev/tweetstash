@@ -87,7 +87,8 @@ export function xlsxRowToTweet(
 	}
 	const expanded = splitList(row['URLs']);
 	if (expanded.length === links.length) {
-		for (const [index, link] of links.entries()) text = text.replace(link, expanded[index]);
+		// A function, because `$&` in a URL would otherwise act as a replacement pattern.
+		for (const [index, link] of links.entries()) text = text.replace(link, () => expanded[index]);
 	}
 	text = decodeTwitterEntities(text).trim();
 

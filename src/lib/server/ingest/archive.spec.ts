@@ -146,7 +146,7 @@ describe('xlsxRowToTweet', () => {
 				Language: 'de',
 				Client: '<a href="x">Twitter for Android</a>',
 				'Tweet Type': 'Tweet',
-				URLs: 'https://example.com',
+				URLs: 'https://example.com/?a=$&b=1',
 				'Media Type': 'photo',
 				'Media URLs': 'https://pbs.twimg.com/media/Ev0qrOkXcAQuCtB.png'
 			},
@@ -154,7 +154,7 @@ describe('xlsxRowToTweet', () => {
 			'2021-07-15T00:00:00.000Z'
 		);
 		expect(tweet).toMatchObject({
-			text: 'A & B https://example.com',
+			text: 'A & B https://example.com/?a=$&b=1',
 			kind: 'tweet',
 			favoriteCount: 3,
 			source: 'Twitter for Android',
