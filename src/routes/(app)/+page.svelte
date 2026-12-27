@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onDestroy, tick } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -242,6 +242,8 @@
 
 	let searchDraft = $state<string | null>(null);
 	let searchTimer: ReturnType<typeof setTimeout> | undefined;
+	// A search still waiting for its debounce would navigate back here from the next page.
+	onDestroy(() => clearTimeout(searchTimer));
 
 	async function update(patch: Partial<TweetFilters>, replace = false) {
 		// A search still waiting for its debounce goes along with any other filter change.
