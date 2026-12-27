@@ -44,6 +44,14 @@ describe('monthAtFraction', () => {
 		expect(monthAtFraction(months, offsets, 100, 0.8)).toBe(3);
 	});
 
+	it('finds the month of every first tweet despite rounding', () => {
+		const single = Array.from({ length: 1505 }, (_, index) => ({ month: String(index), total: 1 }));
+		const starts = monthOffsets(single);
+		expect(starts.map((offset) => monthAtFraction(single, starts, 1505, offset / 1505))).toEqual(
+			starts
+		);
+	});
+
 	it('returns -1 without months', () => {
 		expect(monthAtFraction([], [], 0, 0.5)).toBe(-1);
 	});

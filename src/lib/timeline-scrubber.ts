@@ -41,7 +41,8 @@ export function monthAtFraction(
 	fraction: number
 ): number {
 	if (months.length === 0) return -1;
-	const tweet = Math.min(Math.max(Math.floor(fraction * total), 0), total - 1);
+	// The tolerance keeps `n / total * total` from rounding down to the tweet before `n`.
+	const tweet = Math.min(Math.max(Math.floor(fraction * total + 1e-6), 0), total - 1);
 	let low = 0;
 	let high = months.length - 1;
 	while (low < high) {

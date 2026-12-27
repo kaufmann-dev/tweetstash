@@ -52,8 +52,8 @@
 	const filters = $derived(filtersFromParams(page.url.searchParams));
 	const hasFilters = $derived(filtersToParams(filters).toString() !== '');
 
-	/** Height of the sticky header; the tweet just below it is the current scroll position. */
-	const HEADER_HEIGHT = 56;
+	/** Sticky header with its border; the tweet just below it is the current scroll position. */
+	const HEADER_HEIGHT = 57;
 
 	interface TimelineView {
 		filters: TweetFilters;
@@ -221,12 +221,12 @@
 	function trackPosition() {
 		const cards = list?.children;
 		if (!view || !cards || cards.length === 0 || view.total === 0) return;
-		// The first card that reaches below the header.
+		// The first card that reaches below the header, by more than what scroll rounding can leave over.
 		let low = 0;
 		let high = cards.length - 1;
 		while (low < high) {
 			const middle = Math.floor((low + high) / 2);
-			if (cards[middle]!.getBoundingClientRect().bottom > HEADER_HEIGHT) high = middle;
+			if (cards[middle]!.getBoundingClientRect().bottom > HEADER_HEIGHT + 1) high = middle;
 			else low = middle + 1;
 		}
 		const rect = cards[low]!.getBoundingClientRect();
