@@ -97,6 +97,8 @@
 				offset: 0
 			};
 			accounts = accountList;
+			loadMoreFailed = false;
+			loadPreviousFailed = false;
 			await tick();
 			trackPosition();
 		} catch {
@@ -134,7 +136,7 @@
 			// Ignore the page when the filters changed while it was loading.
 			if (view === base) view = { ...base, pages: [...base.pages, next] };
 		} catch {
-			loadMoreFailed = true;
+			if (view === base) loadMoreFailed = true;
 		} finally {
 			loadingMore = false;
 		}
@@ -167,7 +169,7 @@
 			if (anchor?.isConnected) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
 			trackPosition();
 		} catch {
-			loadPreviousFailed = true;
+			if (view === base) loadPreviousFailed = true;
 		} finally {
 			loadingPrevious = false;
 		}
