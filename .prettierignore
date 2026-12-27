@@ -12,3 +12,7 @@ bun.lockb
 # Generated or vendored
 /project.inlang/
 /.agents/
+
+# Copies from the design-system skill, which must stay identical to it
+/src/routes/theme.css
+/src/routes/theme.tailwind.css

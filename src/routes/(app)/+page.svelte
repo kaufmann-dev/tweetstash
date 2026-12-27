@@ -52,8 +52,8 @@
 	const filters = $derived(filtersFromParams(page.url.searchParams));
 	const hasFilters = $derived(filtersToParams(filters).toString() !== '');
 
-	/** Sticky header with its border; the tweet just below it is the current scroll position. */
-	const HEADER_HEIGHT = 57;
+	/** Sticky header; the tweet just below it is the current scroll position. */
+	const HEADER_HEIGHT = 56;
 
 	interface TimelineView {
 		filters: TweetFilters;
@@ -285,8 +285,8 @@
 {/if}
 
 <div class="flex flex-col gap-4">
-	<div class="flex flex-col gap-3">
-		<InputGroup.Root>
+	<div class="flex flex-col gap-2">
+		<InputGroup.Root class="rounded-full">
 			<InputGroup.Addon>
 				<SearchIcon aria-hidden="true" />
 			</InputGroup.Addon>
@@ -298,12 +298,10 @@
 			/>
 		</InputGroup.Root>
 
-		<div class="flex flex-wrap items-center gap-2">
+		<div class="grid grid-cols-2 gap-2 sm:grid-cols-[auto_minmax(0,1fr)]">
 			<ToggleGroup.Root
 				type="single"
-				spacing={0.5}
-				size="sm"
-				class="h-8 rounded-2xl bg-input/50 p-0.5"
+				class="max-sm:col-span-2 max-sm:w-full"
 				aria-label="Tweet type"
 				bind:value={
 					() => filters.kind,
@@ -315,7 +313,7 @@
 				{#each KIND_FILTERS as kind (kind)}
 					<ToggleGroup.Item
 						value={kind}
-						class="px-1.5 data-[state=on]:bg-background sm:px-3 dark:data-[state=on]:bg-input"
+						class="max-sm:min-w-0 max-sm:flex-auto max-sm:px-1 sm:px-3"
 					>
 						{KIND_LABELS[kind]}
 					</ToggleGroup.Item>
@@ -323,7 +321,7 @@
 			</ToggleGroup.Root>
 
 			<NativeSelect.Root
-				class="min-w-0 flex-1 basis-56"
+				class="w-full min-w-0"
 				aria-label="Account"
 				value={filters.account}
 				onchange={(event) => update({ account: event.currentTarget.value })}
@@ -333,13 +331,10 @@
 					<NativeSelect.Option value={account.id}>{accountLabel(account)}</NativeSelect.Option>
 				{/each}
 			</NativeSelect.Root>
-		</div>
 
-		<div class="flex flex-wrap items-center gap-2">
-			<div class="flex min-w-0 items-center gap-1.5">
+			<div class="flex min-w-0 items-center gap-2 max-sm:order-last max-sm:col-span-2">
 				<Input
 					type="date"
-					class="w-auto"
 					aria-label="From date"
 					title="From date"
 					max={filters.to || undefined}
@@ -349,7 +344,6 @@
 				<span class="text-sm text-muted-foreground" aria-hidden="true">–</span>
 				<Input
 					type="date"
-					class="w-auto"
 					aria-label="To date"
 					title="To date"
 					min={filters.from || undefined}
@@ -359,6 +353,7 @@
 			</div>
 
 			<NativeSelect.Root
+				class="w-full min-w-0"
 				aria-label="Sort order"
 				value={filters.sort}
 				onchange={(event) => update({ sort: event.currentTarget.value as TweetFilters['sort'] })}
@@ -367,32 +362,31 @@
 					<NativeSelect.Option value={sort}>{SORT_LABELS[sort]}</NativeSelect.Option>
 				{/each}
 			</NativeSelect.Root>
-
-			<div class="flex h-8 items-center gap-2 px-1">
-				<Switch
-					id="with-media"
-					bind:checked={() => filters.media, (media) => void update({ media })}
-				/>
-				<Label for="with-media" class="text-sm font-normal">With media</Label>
-			</div>
 		</div>
 	</div>
 
-	<div class="flex min-h-7 items-center justify-between gap-2 text-sm text-muted-foreground">
-		<p aria-live="polite" class="flex items-center gap-2">
+	<div class="flex min-h-8 flex-wrap items-center gap-x-2 text-sm pointer-coarse:min-h-11">
+		<p aria-live="polite" class="flex items-center gap-2 text-muted-foreground tabular-nums">
 			{#if view}
 				{formatNumber(view.total)}
 				{view.total === 1 ? 'tweet' : 'tweets'}
 			{/if}
 			{#if loading}
-				<Spinner class="size-3.5" aria-label="Loading" />
+				<Spinner aria-label="Loading" />
 			{/if}
 		</p>
 		{#if hasFilters}
-			<Button variant="ghost" size="sm" onclick={() => update(DEFAULT_FILTERS)}>
-				Clear filters
+			<Button variant="secondary" size="sm" onclick={() => update(DEFAULT_FILTERS)}>
+				<span>Clear<span class="max-sm:sr-only">&nbsp;filters</span></span>
 			</Button>
 		{/if}
+		<div class="ml-auto flex items-center gap-2">
+			<Label for="with-media" class="font-normal pointer-coarse:py-3">With media</Label>
+			<Switch
+				id="with-media"
+				bind:checked={() => filters.media, (media) => void update({ media })}
+			/>
+		</div>
 	</div>
 
 	{#if loadFailed}
@@ -400,21 +394,21 @@
 			<Alert.Title>Tweets could not be loaded</Alert.Title>
 			<Alert.Description>
 				<p>Check your connection and try again.</p>
-				<Button variant="outline" size="sm" class="mt-2" onclick={load}>Try again</Button>
+				<Button variant="secondary" class="mt-3" onclick={load}>Try again</Button>
 			</Alert.Description>
 		</Alert.Root>
 	{/if}
 
 	{#if !view}
 		{#if loading}
-			<div class="flex flex-col gap-3" aria-hidden="true">
-				<Skeleton class="h-28 w-full" />
-				<Skeleton class="h-28 w-full" />
-				<Skeleton class="h-28 w-full" />
+			<div class="flex flex-col gap-2" aria-hidden="true">
+				<Skeleton class="h-32 w-full rounded-lg" />
+				<Skeleton class="h-32 w-full rounded-lg" />
+				<Skeleton class="h-32 w-full rounded-lg" />
 			</div>
 		{/if}
 	{:else if items.length === 0}
-		<Empty.Root class="border">
+		<Empty.Root>
 			<Empty.Header>
 				{#if hasFilters}
 					<Empty.Title>No matching tweets</Empty.Title>
@@ -428,7 +422,7 @@
 			</Empty.Header>
 			<Empty.Content>
 				{#if hasFilters}
-					<Button variant="outline" onclick={() => update(DEFAULT_FILTERS)}>Clear filters</Button>
+					<Button variant="secondary" onclick={() => update(DEFAULT_FILTERS)}>Clear filters</Button>
 				{:else}
 					<Button href={resolve('/(app)/import')}>Import data</Button>
 				{/if}
@@ -445,7 +439,7 @@
 				{#if loadPreviousFailed}
 					<p class="text-sm text-destructive">The tweets above could not be loaded.</p>
 				{/if}
-				<Button variant="outline" onclick={loadPrevious} disabled={loadingPrevious}>
+				<Button variant="secondary" onclick={loadPrevious} disabled={loadingPrevious}>
 					{#if loadingPrevious}<Spinner aria-hidden="true" />{/if}
 					{loadPreviousFailed
 						? 'Try again'
@@ -456,7 +450,7 @@
 			</div>
 		{/if}
 
-		<div class="-mx-4 scroll-mt-14 border-t sm:mx-0 sm:rounded-lg sm:border" bind:this={list}>
+		<div class="flex scroll-mt-16 flex-col gap-2" bind:this={list}>
 			{#each items as tweet (tweet.id)}
 				<TweetCard {tweet} />
 			{/each}
@@ -472,7 +466,7 @@
 				{#if loadMoreFailed}
 					<p class="text-sm text-destructive">More tweets could not be loaded.</p>
 				{/if}
-				<Button variant="outline" onclick={loadMore} disabled={loadingMore}>
+				<Button variant="secondary" onclick={loadMore} disabled={loadingMore}>
 					{#if loadingMore}<Spinner aria-hidden="true" />{/if}
 					{loadMoreFailed ? 'Try again' : 'Load more'}
 				</Button>

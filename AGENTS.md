@@ -212,7 +212,10 @@ Avoid these legacy Svelte features in new or refactored code:
   <ModeWatcher />
   {@render children()}
   ```
-- **Visual styling**: Use the stock shadcn-svelte components and generated theme in `src/routes/layout.css`. Preserve their default shadows, animations, and keyboard focus styling. Use theme tokens and component variants for consistent styling.
+- The interface uses the `design-system` skill. `src/routes/theme.css` is a copy from it: never edit it here. The accent is `data-accent` on `<html>`, in `src/app.html`. Do not define other accents.
+- The components in `src/lib/components/ui` are adapted to the design system: buttons have a `soft` and no `outline` variant, and shadows, transitions, and ring classes are removed because the theme switches them off. Remove them from newly copied components too.
+- The sticky header is 56px high. `HEADER_HEIGHT` and `scroll-mt-16` on the timeline and `top-14` in `timeline-scrubber.svelte` depend on it; change them together.
+- `src/error.html` cannot load the theme, so it repeats the neutral accent's values.
 - ESLint checks `src/lib/components/ui`, including customized components. Keep exceptions limited to the stock Button link forwarding and ChartTooltip callback parameter; do not ignore the directory or disable unrelated rules.
 
 ## Backend and Services

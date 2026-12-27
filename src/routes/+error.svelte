@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import Logo from '#lib/components/logo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 
 	const messages: Record<number, { title: string; description: string }> = {
 		401: {
@@ -36,18 +36,17 @@
 </svelte:head>
 
 <div class="flex min-h-dvh items-center justify-center px-4 py-10">
-	<Card.Root class="w-full max-w-sm">
-		<Card.Header>
-			<p class="text-sm text-muted-foreground tabular-nums">Error {page.status}</p>
-			<Card.Title>{message.title}</Card.Title>
-			<Card.Description>{message.description}</Card.Description>
-		</Card.Header>
-		<Card.Footer>
-			{#if page.status === 401}
-				<Button href={resolve('/login')}>Sign in</Button>
-			{:else}
-				<Button href={resolve('/(app)')}>Back to tweets</Button>
-			{/if}
-		</Card.Footer>
-	</Card.Root>
+	<main class="flex w-full max-w-80 flex-col gap-6">
+		<Logo class="size-10" />
+		<div class="flex flex-col gap-2">
+			<p class="text-xs text-muted-foreground tabular-nums">Error {page.status}</p>
+			<h1 class="text-2xl font-semibold">{message.title}</h1>
+			<p class="text-sm text-muted-foreground">{message.description}</p>
+		</div>
+		{#if page.status === 401}
+			<Button href={resolve('/login')} class="w-full">Sign in</Button>
+		{:else}
+			<Button href={resolve('/(app)')} class="w-full">Back to tweets</Button>
+		{/if}
+	</main>
 </div>

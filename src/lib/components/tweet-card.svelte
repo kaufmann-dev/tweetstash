@@ -57,28 +57,28 @@
 	}
 </script>
 
-<article class="flex flex-col gap-3 border-b px-4 py-4 last:border-b-0">
-	<header class="flex min-w-0 items-start justify-between gap-3">
-		<div class="flex min-w-0 flex-col">
-			<span class="truncate font-medium">{tweet.displayName}</span>
-			<span class="truncate text-sm text-muted-foreground">@{tweet.username}</span>
+<article class="flex flex-col gap-3 rounded-lg bg-card p-4">
+	<header class="flex min-w-0 items-baseline justify-between gap-3 text-xs text-muted-foreground">
+		<div class="flex min-w-0 gap-x-2 max-sm:flex-col sm:items-baseline">
+			<span class="truncate text-sm font-medium text-foreground">{tweet.displayName}</span>
+			<span class="truncate">@{tweet.username}</span>
 		</div>
-		<time datetime={tweet.createdAt} class="shrink-0 text-sm text-muted-foreground">
+		<time datetime={tweet.createdAt} class="shrink-0 tabular-nums">
 			{formatDateTime(tweet.createdAt)}
 		</time>
 	</header>
 
 	{#if presented.contexts.length > 0 || tweet.community}
-		<div class="flex flex-col gap-1 text-sm text-muted-foreground">
+		<div class="flex flex-col gap-1 text-xs text-muted-foreground">
 			{#each presented.contexts as context (context.type)}
 				{@const Icon = CONTEXT[context.type].icon}
 				<p class="flex min-w-0 items-start gap-1.5">
-					<Icon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+					<Icon class="size-4 shrink-0" aria-hidden="true" />
 					<span class="min-w-0 break-words">
 						{context.targets.length > 0 ? CONTEXT[context.type].label : CONTEXT[context.type].bare}
 						{#each context.targets as target (target.username)}
 							<a
-								class="ml-1 text-foreground hover:underline"
+								class="text-primary-ink underline decoration-muted-foreground underline-offset-4 not-first:ml-1 hover:decoration-current"
 								href={target.href}
 								target="_blank"
 								rel="external noopener noreferrer"
@@ -89,19 +89,19 @@
 					</span>
 				</p>
 			{/each}
-			{#if tweet.community}<Badge variant="outline" class="self-start">Community</Badge>{/if}
+			{#if tweet.community}<Badge variant="secondary" class="self-start">Community</Badge>{/if}
 		</div>
 	{/if}
 
 	{#if presented.text}
-		<p class="text-[15px] leading-relaxed break-words whitespace-pre-wrap">
+		<p class="text-base break-words whitespace-pre-wrap">
 			{#each segments as segment, index (index)}
 				{#if segment.type === 'link'}
 					<a
 						href={segment.href}
 						target="_blank"
 						rel="external noopener noreferrer"
-						class="text-sky-700 hover:underline dark:text-sky-400"
+						class="text-primary-ink underline decoration-muted-foreground underline-offset-4 hover:decoration-current"
 					>
 						{segment.value}
 					</a>
@@ -117,21 +117,21 @@
 		<div
 			class={[
 				'grid gap-1',
-				many && 'aspect-[16/10] grid-cols-2 overflow-hidden rounded-lg',
+				many && 'aspect-[16/10] grid-cols-2 overflow-hidden rounded-md',
 				tweet.media.length > 2 && 'grid-rows-2'
 			]}
 		>
 			{#each tweet.media as media, index (media.key)}
 				{@const tile = ['min-h-0 min-w-0', tweet.media.length === 3 && index === 0 && 'row-span-2']}
 				{@const fit = many
-					? 'h-full w-full border bg-muted object-cover'
-					: 'max-h-[32rem] w-full rounded-lg border bg-muted object-cover'}
+					? 'h-full w-full bg-muted object-cover'
+					: 'max-h-[32rem] w-full rounded-md bg-muted object-cover'}
 				{#if missing.includes(media.key)}
 					<p
 						class={[
 							tile,
-							'flex min-h-16 items-center justify-center border border-dashed px-3 text-center text-sm text-muted-foreground',
-							!many && 'rounded-lg'
+							'flex min-h-16 items-center justify-center bg-muted px-3 text-center text-xs',
+							!many && 'rounded-md'
 						]}
 					>
 						{media.isVideo ? 'Video' : 'Photo'} not in the archive and deleted from X
@@ -152,7 +152,7 @@
 						href={media.src}
 						target="_blank"
 						rel="external noopener noreferrer"
-						class={[tile, 'block cursor-zoom-in']}
+						class={[tile, 'block cursor-zoom-in rounded-md -outline-offset-2']}
 						onclick={(event) => {
 							// Modified clicks keep opening the file in a new tab.
 							if (event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -182,7 +182,7 @@
 		/>
 	{/if}
 
-	<footer class="flex items-center gap-4 text-sm text-muted-foreground">
+	<footer class="flex items-center gap-4 text-xs text-muted-foreground tabular-nums">
 		<span class="flex items-center gap-1" title="Likes">
 			<Heart class="size-4" aria-hidden="true" />
 			<span class="sr-only">Likes:</span>

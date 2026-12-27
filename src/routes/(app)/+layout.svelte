@@ -6,6 +6,7 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 	import { authClient } from '#lib/auth-client.ts';
+	import Logo from '#lib/components/logo.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
@@ -33,49 +34,64 @@
 </script>
 
 <div class="min-h-dvh">
-	<header class="sticky top-0 z-10 border-b bg-background">
-		<div class="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
-			<a href={resolve('/(app)')} class="mr-2 hidden font-semibold sm:block">Tweetstash</a>
-			<nav class="flex min-w-0 flex-1 items-center gap-1" aria-label="Main">
+	<header class="sticky top-0 z-10 bg-background">
+		<div class="mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 px-4">
+			<a
+				href={resolve('/(app)')}
+				class="mr-2 hidden items-center gap-2 rounded-md font-semibold sm:flex"
+			>
+				<Logo class="size-5" />
+				Tweetstash
+			</a>
+			<nav class="flex flex-1 items-center sm:gap-1" aria-label="Main">
 				{#each links as link (link.href)}
 					<Button
 						href={link.href}
-						variant={page.url.pathname === link.href ? 'secondary' : 'ghost'}
+						variant="ghost"
 						size="sm"
-						class="max-sm:px-2"
+						class="aria-[current=page]:bg-muted aria-[current=page]:font-semibold aria-[current=page]:text-foreground max-sm:px-2 max-[23rem]:px-1.5"
 						aria-current={page.url.pathname === link.href ? 'page' : undefined}
 					>
 						{link.label}
 					</Button>
 				{/each}
 			</nav>
-			<Button variant="ghost" size="icon-sm" onclick={toggleMode} title="Toggle dark mode">
-				<Sun class="dark:hidden" aria-hidden="true" />
-				<Moon class="hidden dark:block" aria-hidden="true" />
-				<span class="sr-only">Toggle dark mode</span>
-			</Button>
-			<Button
-				variant="ghost"
-				size="icon-sm"
-				onclick={signOut}
-				disabled={signingOut}
-				title={`Sign out ${data.user.email}`}
-			>
-				<LogOut aria-hidden="true" />
-				<span class="sr-only">Sign out</span>
-			</Button>
+			<div class="-mr-1.5 flex items-center pointer-coarse:-mr-3">
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					class="pointer-coarse:max-[23rem]:w-9"
+					onclick={toggleMode}
+					title="Toggle dark mode"
+				>
+					<Sun class="dark:hidden" aria-hidden="true" />
+					<Moon class="hidden dark:block" aria-hidden="true" />
+					<span class="sr-only">Toggle dark mode</span>
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					class="pointer-coarse:max-[23rem]:w-9"
+					onclick={signOut}
+					disabled={signingOut}
+					title={`Sign out ${data.user.email}`}
+				>
+					<LogOut aria-hidden="true" />
+					<span class="sr-only">Sign out</span>
+				</Button>
+			</div>
 		</div>
 	</header>
 
-	<main class="mx-auto max-w-2xl px-4 py-6">
+	<main class="mx-auto max-w-2xl px-4 pt-4 pb-10">
 		<svelte:boundary>
 			{@render children()}
 
 			{#snippet pending()}
-				<div class="flex flex-col gap-3" aria-busy="true" aria-label="Loading">
-					<Skeleton class="h-8 w-full" />
-					<Skeleton class="h-28 w-full" />
-					<Skeleton class="h-28 w-full" />
+				<div class="flex flex-col gap-2" aria-busy="true" aria-label="Loading">
+					<Skeleton class="h-10 w-full" />
+					<Skeleton class="h-32 w-full rounded-lg" />
+					<Skeleton class="h-32 w-full rounded-lg" />
 				</div>
 			{/snippet}
 
@@ -86,7 +102,7 @@
 						<p>
 							{(error as App.Error | undefined)?.message ?? 'Check your connection and try again.'}
 						</p>
-						<Button variant="outline" size="sm" class="mt-2" onclick={reset}>Try again</Button>
+						<Button variant="secondary" class="mt-3" onclick={reset}>Try again</Button>
 					</Alert.Description>
 				</Alert.Root>
 			{/snippet}

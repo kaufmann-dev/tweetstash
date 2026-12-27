@@ -3,10 +3,11 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import BarChart, { type Bar } from '#lib/components/bar-chart.svelte';
+	import StatCard from '#lib/components/stat-card.svelte';
 	import TweetCard from '#lib/components/tweet-card.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
@@ -89,6 +90,7 @@
 			label: `${formatMonth(month)}: ${tweetCount(total)}`,
 			value: total,
 			tick: month.endsWith('-01') ? month.slice(0, 4) : undefined,
+			minor: (stats?.months.length ?? 0) > 120 && Number(month.slice(0, 4)) % 2 === 1,
 			href: timeline({ from: `${month}-01`, to: lastDayOfMonth(month) })
 		}))
 	);
@@ -110,27 +112,39 @@
 	);
 </script>
 
-{#snippet ranking(rows: NamedTotal[], prefix: string)}
-	{@const max = Math.max(1, ...rows.map((row) => row.total))}
-	<ol class="flex flex-col gap-2 text-sm">
-		{#each rows as row (row.name)}
-			<li class="flex flex-col gap-1">
-				<div class="flex items-baseline justify-between gap-3">
-					<span class="truncate">{prefix}{row.name}</span>
-					<span class="shrink-0 text-muted-foreground tabular-nums">{formatNumber(row.total)}</span>
-				</div>
-				<div class="h-1.5 rounded-full bg-muted" aria-hidden="true">
-					<div
-						class="h-full rounded-full bg-primary/70"
-						style:width={`${(row.total / max) * 100}%`}
-					></div>
-				</div>
-			</li>
-		{/each}
-	</ol>
+{#snippet heading(title: string, details = '')}
+	<div class="flex flex-wrap items-baseline gap-x-2">
+		<h2 class="text-base font-semibold">{title}</h2>
+		{#if details}<p class="text-xs text-muted-foreground">{details}</p>{/if}
+	</div>
 {/snippet}
 
-<div class="flex flex-col gap-4">
+{#snippet ranking(title: string, rows: NamedTotal[], prefix: string)}
+	{@const max = Math.max(1, ...rows.map((row) => row.total))}
+	<section class="flex min-w-0 flex-col gap-3">
+		{@render heading(title)}
+		<ol class="flex flex-col gap-3 rounded-lg bg-card p-4 text-sm">
+			{#each rows as row (row.name)}
+				<li class="flex flex-col gap-1.5">
+					<div class="flex items-baseline justify-between gap-3">
+						<span class="truncate font-medium">{prefix}{row.name}</span>
+						<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+							{formatNumber(row.total)}
+						</span>
+					</div>
+					<div class="h-1.5 rounded-full bg-muted" aria-hidden="true">
+						<div
+							class="h-full rounded-full bg-muted-foreground"
+							style:width={`${(row.total / max) * 100}%`}
+						></div>
+					</div>
+				</li>
+			{/each}
+		</ol>
+	</section>
+{/snippet}
+
+<div class="flex flex-col gap-10">
 	<div class="flex items-center gap-2">
 		<NativeSelect.Root
 			class="min-w-0 flex-1"
@@ -145,7 +159,7 @@
 				</NativeSelect.Option>
 			{/each}
 		</NativeSelect.Root>
-		{#if loading}<Spinner class="size-4 shrink-0" aria-label="Loading" />{/if}
+		{#if loading}<Spinner class="shrink-0" aria-label="Loading" />{/if}
 	</div>
 
 	{#if loadFailed}
@@ -153,7 +167,7 @@
 			<Alert.Title>Stats could not be loaded</Alert.Title>
 			<Alert.Description>
 				<p>Check your connection and try again.</p>
-				<Button variant="outline" size="sm" class="mt-2" onclick={load}>Try again</Button>
+				<Button variant="secondary" class="mt-3" onclick={load}>Try again</Button>
 			</Alert.Description>
 		</Alert.Root>
 	{/if}
@@ -161,112 +175,72 @@
 	{#if !stats}
 		{#if loading}
 			<div class="flex flex-col gap-3" aria-hidden="true">
-				<Skeleton class="h-40 w-full" />
-				<Skeleton class="h-48 w-full" />
-				<Skeleton class="h-48 w-full" />
+				<Skeleton class="h-40 w-full rounded-lg" />
+				<Skeleton class="h-48 w-full rounded-lg" />
+				<Skeleton class="h-48 w-full rounded-lg" />
 			</div>
 		{/if}
 	{:else if stats.tweets === 0}
-		<p class="rounded-lg border px-4 py-8 text-center text-sm text-muted-foreground">
-			No tweets to count yet.
-		</p>
+		<Empty.Root>
+			<Empty.Description>No tweets to count yet.</Empty.Description>
+		</Empty.Root>
 	{:else}
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Overview</Card.Title>
-				{#if stats.months.length > 0}
-					<Card.Description>
-						{formatMonth(stats.months[0]?.month ?? '')} – {formatMonth(
-							stats.months.at(-1)?.month ?? ''
-						)}
-					</Card.Description>
+		<section class="flex flex-col gap-3">
+			{@render heading(
+				'Overview',
+				stats.months.length > 0
+					? `${formatMonth(stats.months[0]?.month ?? '')} – ${formatMonth(stats.months.at(-1)?.month ?? '')}`
+					: ''
+			)}
+			<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+				{#each summary as item (item.label)}
+					<StatCard label={item.label} value={item.value} />
+				{/each}
+				{#if stats.busiestDay}
+					<StatCard
+						class="col-span-2"
+						label={`Busiest day · ${tweetCount(stats.busiestDay.total)}`}
+						value={formatDay(stats.busiestDay.day)}
+						href={timeline({ from: stats.busiestDay.day, to: stats.busiestDay.day })}
+					/>
 				{/if}
-			</Card.Header>
-			<Card.Content>
-				<dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
-					{#each summary as item (item.label)}
-						<div>
-							<dt class="text-muted-foreground">{item.label}</dt>
-							<dd class="text-lg font-medium tabular-nums">{item.value}</dd>
-						</div>
-					{/each}
-					{#if stats.busiestDay}
-						<div class="col-span-2 sm:col-span-3">
-							<dt class="text-muted-foreground">Busiest day</dt>
-							<dd class="font-medium">
-								<a
-									class="hover:underline"
-									href={timeline({ from: stats.busiestDay.day, to: stats.busiestDay.day })}
-								>
-									{formatDay(stats.busiestDay.day)} · {tweetCount(stats.busiestDay.total)}
-								</a>
-							</dd>
-						</div>
-					{/if}
-				</dl>
-			</Card.Content>
-		</Card.Root>
+			</div>
+		</section>
 
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Tweets per month</Card.Title>
-				<Card.Description>Select a month to open its tweets.</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				<BarChart bars={monthBars} label="Tweets per month" />
-			</Card.Content>
-		</Card.Root>
+		<section class="flex flex-col gap-3">
+			{@render heading('Tweets per month', 'Select a month to open its tweets.')}
+			<BarChart bars={monthBars} label="Tweets per month" />
+		</section>
 
-		<div class="grid gap-4 sm:grid-cols-2">
-			<Card.Root>
-				<Card.Header>
-					<Card.Title>Time of day</Card.Title>
-					<Card.Description>Hours in your time zone.</Card.Description>
-				</Card.Header>
-				<Card.Content>
-					<BarChart bars={hourBars} label="Tweets per hour of day" />
-				</Card.Content>
-			</Card.Root>
-			<Card.Root>
-				<Card.Header>
-					<Card.Title>Day of week</Card.Title>
-				</Card.Header>
-				<Card.Content>
-					<BarChart bars={weekdayBars} label="Tweets per day of week" />
-				</Card.Content>
-			</Card.Root>
+		<div class="grid gap-x-3 gap-y-10 sm:grid-cols-2">
+			<section class="flex min-w-0 flex-col gap-3">
+				{@render heading('Time of day', 'Hours in your time zone.')}
+				<BarChart bars={hourBars} label="Tweets per hour of day" />
+			</section>
+			<section class="flex min-w-0 flex-col gap-3">
+				{@render heading('Day of week')}
+				<BarChart bars={weekdayBars} label="Tweets per day of week" />
+			</section>
 		</div>
 
-		<div class="grid gap-4 sm:grid-cols-2">
-			{#if stats.repliedTo.length > 0}
-				<Card.Root>
-					<Card.Header>
-						<Card.Title>Most replied to</Card.Title>
-					</Card.Header>
-					<Card.Content>
-						{@render ranking(stats.repliedTo, '@')}
-					</Card.Content>
-				</Card.Root>
-			{/if}
-			{#if stats.clients.length > 0}
-				<Card.Root>
-					<Card.Header>
-						<Card.Title>Posted from</Card.Title>
-					</Card.Header>
-					<Card.Content>
-						{@render ranking(stats.clients, '')}
-					</Card.Content>
-				</Card.Root>
-			{/if}
-		</div>
+		{#if stats.repliedTo.length > 0 || stats.clients.length > 0}
+			<div class="grid gap-x-3 gap-y-10 sm:grid-cols-2">
+				{#if stats.repliedTo.length > 0}
+					{@render ranking('Most replied to', stats.repliedTo, '@')}
+				{/if}
+				{#if stats.clients.length > 0}
+					{@render ranking('Posted from', stats.clients, '')}
+				{/if}
+			</div>
+		{/if}
 
 		{#if stats.topLiked.length > 0}
-			<section class="flex flex-col gap-2">
+			<section class="flex flex-col gap-3">
 				<div class="flex items-center justify-between gap-2">
-					<h2 class="font-medium">Most liked</h2>
-					<Button variant="ghost" size="sm" href={timeline({ sort: 'likes' })}>See all</Button>
+					{@render heading('Most liked')}
+					<Button variant="secondary" size="sm" href={timeline({ sort: 'likes' })}>See all</Button>
 				</div>
-				<div class="-mx-4 border-t sm:mx-0 sm:rounded-lg sm:border">
+				<div class="flex flex-col gap-2">
 					{#each stats.topLiked as tweet (tweet.id)}
 						<TweetCard {tweet} />
 					{/each}

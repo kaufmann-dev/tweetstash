@@ -4,12 +4,11 @@
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Empty from '#lib/components/ui/empty/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
 	import { formatBytes, formatDateTime, formatNumber } from '#lib/format.ts';
 	import { fetchImportRun, uploadForImport, type ImportRunStatus } from '#lib/upload.ts';
 	import { getArchiveStats, getImportRuns } from '../data.remote';
@@ -68,77 +67,77 @@
 		done: 'Done',
 		failed: 'Failed'
 	};
+	const statusVariants = {
+		uploading: 'secondary',
+		running: 'info',
+		done: 'success',
+		failed: 'destructive'
+	} as const;
 </script>
 
-<div class="flex flex-col gap-6">
-	<Card.Root>
-		<Card.Header>
-			<Card.Title>Import</Card.Title>
-			<Card.Description>
+<div class="flex flex-col gap-10">
+	<form class="flex flex-col gap-6 rounded-xl bg-card p-6" onsubmit={start}>
+		<div class="flex flex-col gap-2">
+			<h1 class="text-lg font-semibold">Import</h1>
+			<p class="text-sm text-muted-foreground">
 				Upload the zip from X (Settings → Your account → Download an archive of your data), or a
 				Tweetstash export to restore a backup. Tweets are merged by id; nothing in your archive is
 				removed.
-			</Card.Description>
-		</Card.Header>
-		<Card.Content>
-			<form class="flex flex-col gap-4" onsubmit={start}>
-				<Field.Field>
-					<Field.Label for="archive">Archive zip</Field.Label>
-					<Input
-						id="archive"
-						type="file"
-						accept=".zip,application/zip"
-						bind:files
-						disabled={busy}
-					/>
-					{#if file}
-						<Field.Description>{file.name} · {formatBytes(file.size)}</Field.Description>
-					{/if}
-				</Field.Field>
-				<div>
-					<Button type="submit" disabled={!file || busy}>
-						{#if busy}<Spinner aria-hidden="true" />{/if}
-						Upload and import
-					</Button>
-				</div>
-			</form>
+			</p>
+		</div>
 
-			{#if phase === 'uploading'}
-				<div class="mt-4 flex flex-col gap-2" aria-live="polite">
-					<Progress value={Math.round(uploaded * 100)} aria-label="Upload progress" />
-					<p class="text-sm text-muted-foreground">Uploading… {Math.round(uploaded * 100)}%</p>
-				</div>
-			{:else if phase === 'importing' && run}
-				<p class="mt-4 flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-					<Spinner aria-hidden="true" />
-					Importing… {formatNumber(run.tweetsAdded)} tweets added, {formatNumber(run.tweetsUpdated)} updated,
-					{formatNumber(run.mediaAdded)} media files stored.
-				</p>
-			{:else if phase === 'finished'}
-				{#if failure || run?.status === 'failed'}
-					<Alert.Root variant="destructive" class="mt-4">
-						<Alert.Title>Import failed</Alert.Title>
-						<Alert.Description>{failure ?? run?.error}</Alert.Description>
-					</Alert.Root>
-				{:else if run?.status === 'done'}
-					<Alert.Root class="mt-4">
-						<Alert.Title>Import finished</Alert.Title>
-						<Alert.Description>
-							{formatNumber(run.tweetsAdded)} tweets added, {formatNumber(run.tweetsUpdated)} updated,
-							{formatNumber(run.mediaAdded)} media files stored.
-						</Alert.Description>
-					</Alert.Root>
-				{/if}
+		<Field.Field>
+			<Field.Label for="archive">Archive zip</Field.Label>
+			<Input id="archive" type="file" accept=".zip,application/zip" bind:files disabled={busy} />
+			{#if file}
+				<Field.Description class="text-xs">
+					{file.name} · {formatBytes(file.size)}
+				</Field.Description>
 			{/if}
-		</Card.Content>
-	</Card.Root>
+		</Field.Field>
+
+		{#if phase === 'uploading'}
+			<div class="flex flex-col gap-2" aria-live="polite">
+				<Progress value={Math.round(uploaded * 100)} aria-label="Upload progress" />
+				<p class="text-xs text-muted-foreground tabular-nums">
+					Uploading… {Math.round(uploaded * 100)}%
+				</p>
+			</div>
+		{:else if phase === 'importing' && run}
+			<p class="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+				Importing… {formatNumber(run.tweetsAdded)} tweets added, {formatNumber(run.tweetsUpdated)} updated,
+				{formatNumber(run.mediaAdded)} media files stored.
+			</p>
+		{:else if phase === 'finished'}
+			{#if failure || run?.status === 'failed'}
+				<Alert.Root variant="destructive">
+					<Alert.Title>Import failed</Alert.Title>
+					<Alert.Description>{failure ?? run?.error}</Alert.Description>
+				</Alert.Root>
+			{:else if run?.status === 'done'}
+				<Alert.Root variant="success">
+					<Alert.Title>Import finished</Alert.Title>
+					<Alert.Description>
+						{formatNumber(run.tweetsAdded)} tweets added, {formatNumber(run.tweetsUpdated)} updated,
+						{formatNumber(run.mediaAdded)} media files stored.
+					</Alert.Description>
+				</Alert.Root>
+			{/if}
+		{/if}
+
+		<Button type="submit" class="self-end max-sm:self-stretch" disabled={!file || busy}>
+			{#if busy}<Spinner aria-hidden="true" />{/if}
+			Upload and import
+		</Button>
+	</form>
 
 	<section class="flex flex-col gap-3" aria-labelledby="recent-imports">
 		<div class="flex items-center justify-between gap-2">
-			<h2 id="recent-imports" class="font-medium">Recent imports</h2>
+			<h2 id="recent-imports" class="text-base font-semibold">Recent imports</h2>
 			<Button
 				variant="ghost"
 				size="icon-sm"
+				class="-mr-1.5 pointer-coarse:-mr-3"
 				title="Refresh"
 				onclick={() => getImportRuns().refresh()}
 			>
@@ -147,65 +146,34 @@
 			</Button>
 		</div>
 		{#if runs.length === 0}
-			<p class="text-sm text-muted-foreground">Nothing has been imported yet.</p>
+			<Empty.Root>
+				<Empty.Description>Nothing has been imported yet.</Empty.Description>
+			</Empty.Root>
 		{:else}
-			<div class="overflow-x-auto rounded-lg border">
-				<Table.Root>
-					<Table.Header>
-						<Table.Row>
-							<Table.Head>File</Table.Head>
-							<Table.Head>Status</Table.Head>
-							<Table.Head class="text-right">Added</Table.Head>
-							<Table.Head class="text-right">Updated</Table.Head>
-							<Table.Head class="text-right">Media</Table.Head>
-							<Table.Head>Started</Table.Head>
-						</Table.Row>
-					</Table.Header>
-					<Table.Body>
-						{#each runs as item (item.id)}
-							<Table.Row>
-								<Table.Cell class="max-w-48">
-									<span class="block truncate" title={item.fileName}>{item.fileName}</span>
-									<span class="text-xs text-muted-foreground">
-										{item.kind === 'bundle'
-											? 'Tweetstash export'
-											: item.kind === 'twitter-archive'
-												? 'Twitter archive'
-												: formatBytes(item.size)}
-									</span>
-								</Table.Cell>
-								<Table.Cell>
-									<Badge
-										variant={item.status === 'failed'
-											? 'destructive'
-											: item.status === 'done'
-												? 'secondary'
-												: 'outline'}
-										title={item.error ?? undefined}
-									>
-										{statusLabels[item.status]}
-									</Badge>
-									{#if item.error}
-										<p class="mt-1 max-w-56 text-xs whitespace-normal text-muted-foreground">
-											{item.error}
-										</p>
-									{/if}
-								</Table.Cell>
-								<Table.Cell class="text-right tabular-nums">
-									{formatNumber(item.tweetsAdded)}
-								</Table.Cell>
-								<Table.Cell class="text-right tabular-nums">
-									{formatNumber(item.tweetsUpdated)}
-								</Table.Cell>
-								<Table.Cell class="text-right tabular-nums">
-									{formatNumber(item.mediaAdded)}
-								</Table.Cell>
-								<Table.Cell class="whitespace-nowrap">{formatDateTime(item.startedAt)}</Table.Cell>
-							</Table.Row>
-						{/each}
-					</Table.Body>
-				</Table.Root>
-			</div>
+			<ul class="flex flex-col gap-2">
+				{#each runs as item (item.id)}
+					<li class="flex items-start justify-between gap-3 rounded-lg bg-card p-4">
+						<div class="flex min-w-0 flex-col gap-1">
+							<p class="truncate text-sm font-medium" title={item.fileName}>{item.fileName}</p>
+							<p class="text-xs text-muted-foreground">
+								{item.kind === 'bundle'
+									? 'Tweetstash export'
+									: item.kind === 'twitter-archive'
+										? 'Twitter archive'
+										: formatBytes(item.size)} · {formatDateTime(item.startedAt)}
+							</p>
+							<p class="text-xs text-muted-foreground tabular-nums">
+								{formatNumber(item.tweetsAdded)} added · {formatNumber(item.tweetsUpdated)} updated ·
+								{formatNumber(item.mediaAdded)} media
+							</p>
+							{#if item.error}
+								<p class="text-xs break-words text-destructive">{item.error}</p>
+							{/if}
+						</div>
+						<Badge variant={statusVariants[item.status]}>{statusLabels[item.status]}</Badge>
+					</li>
+				{/each}
+			</ul>
 		{/if}
 	</section>
 </div>

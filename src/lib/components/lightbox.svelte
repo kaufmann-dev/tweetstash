@@ -10,6 +10,10 @@
 		onclose
 	}: { images: string[]; index: number; onclose: () => void } = $props();
 
+	/** Solid with an edge, because these buttons lie on the photo. */
+	const floating =
+		'border bg-popover hover:bg-popover hover:bg-linear-to-r hover:from-accent hover:to-accent';
+
 	const several = $derived(images.length > 1);
 
 	function step(offset: number) {
@@ -24,7 +28,7 @@
 </script>
 
 <dialog
-	class="m-0 h-dvh max-h-none w-screen max-w-none bg-black/85 p-4 backdrop:bg-transparent"
+	class="m-0 h-dvh max-h-none w-screen max-w-none bg-overlay p-4 backdrop-blur-overlay backdrop:bg-transparent"
 	aria-label="Photo"
 	{onclose}
 	onclick={(event) => {
@@ -38,12 +42,12 @@
 	{@attach modal}
 >
 	<div class="flex h-full w-full items-center justify-center">
-		<img class="max-h-full max-w-full rounded-lg object-contain" src={images[index]} alt="" />
+		<img class="max-h-full max-w-full rounded-md object-contain" src={images[index]} alt="" />
 	</div>
 	<Button
-		variant="secondary"
+		variant="ghost"
 		size="icon"
-		class="fixed top-4 right-4"
+		class={[floating, 'fixed top-4 right-4']}
 		onclick={onclose}
 		title="Close"
 	>
@@ -52,9 +56,9 @@
 	</Button>
 	{#if several}
 		<Button
-			variant="secondary"
+			variant="ghost"
 			size="icon"
-			class="fixed top-1/2 left-4 -translate-y-1/2"
+			class={[floating, 'fixed top-1/2 left-4 -translate-y-1/2']}
 			onclick={() => step(-1)}
 			title="Previous photo"
 		>
@@ -62,9 +66,9 @@
 			<span class="sr-only">Previous photo</span>
 		</Button>
 		<Button
-			variant="secondary"
+			variant="ghost"
 			size="icon"
-			class="fixed top-1/2 right-4 -translate-y-1/2"
+			class={[floating, 'fixed top-1/2 right-4 -translate-y-1/2']}
 			onclick={() => step(1)}
 			title="Next photo"
 		>

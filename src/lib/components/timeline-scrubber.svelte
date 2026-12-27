@@ -91,7 +91,7 @@
 
 <!-- Wide screens get the whole rail; narrow ones only a handle, so the rail does not cover the tweets. -->
 <div
-	class="pointer-events-none fixed top-14 right-0 bottom-0 z-10 w-12 touch-none outline-none select-none md:pointer-events-auto"
+	class="pointer-events-none fixed top-14 right-0 bottom-0 z-10 w-12 touch-none rounded-md -outline-offset-2 select-none md:pointer-events-auto"
 	role="slider"
 	tabindex="0"
 	aria-label="Jump to month"
@@ -111,16 +111,12 @@
 		preview = null;
 	}}
 >
-	<div
-		class="absolute inset-x-0 top-4 bottom-4 rounded-md in-focus-visible:ring-[3px] in-focus-visible:ring-ring/50"
-		bind:this={track}
-		bind:clientHeight={height}
-	>
+	<div class="absolute inset-x-0 top-4 bottom-4" bind:this={track} bind:clientHeight={height}>
 		<div class="hidden md:block" aria-hidden="true">
 			{#each marks as mark (mark.index)}
 				{#if mark.kind === 'year'}
 					<span
-						class="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground"
+						class="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground tabular-nums"
 						style:top="{mark.y}px"
 					>
 						{mark.label}
@@ -143,22 +139,22 @@
 		{/if}
 
 		<div
-			class="pointer-events-none absolute right-0 hidden h-0.5 w-12 -translate-y-1/2 bg-primary md:block"
+			class="pointer-events-none absolute right-0 hidden h-5 w-1 -translate-y-1/2 rounded-l-full bg-primary md:block"
 			style:top="{lineFraction * height}px"
 			aria-hidden="true"
 		></div>
 
 		<div
-			class="pointer-events-auto absolute right-0 flex h-10 w-7 -translate-y-1/2 items-center justify-center rounded-l-full border border-r-0 bg-secondary text-secondary-foreground shadow-sm md:hidden"
+			class="pointer-events-auto absolute right-0 flex h-11 w-7 -translate-y-1/2 items-center justify-center rounded-l-full border border-r-0 bg-popover text-muted-foreground md:hidden"
 			style:top="{lineFraction * height}px"
 			aria-hidden="true"
 		>
-			<ChevronsUpDown class="size-3.5" />
+			<ChevronsUpDown class="size-4" />
 		</div>
 
 		{#if label}
 			<div
-				class="pointer-events-none absolute right-9 -translate-y-1/2 rounded-md border bg-popover px-2 py-1 text-sm whitespace-nowrap text-popover-foreground shadow-sm md:right-12"
+				class="pointer-events-none absolute right-9 -translate-y-1/2 rounded-md border bg-popover px-3 py-1.5 text-sm font-medium whitespace-nowrap text-popover-foreground md:right-12"
 				style:top="{label.fraction * height}px"
 				aria-hidden="true"
 			>

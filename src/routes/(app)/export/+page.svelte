@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Download from '@lucide/svelte/icons/download';
+	import StatCard from '#lib/components/stat-card.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { formatBytes, formatDateTime, formatNumber } from '#lib/format.ts';
@@ -8,72 +9,77 @@
 	const stats = $derived(await getArchiveStats());
 </script>
 
-<div class="flex flex-col gap-6">
-	<Card.Root>
-		<Card.Header>
-			<Card.Title>Export</Card.Title>
-			<Card.Description>
+<div class="flex flex-col gap-10">
+	<section class="flex flex-col gap-3">
+		<div class="flex flex-col gap-1">
+			<h1 class="text-lg font-semibold">Export</h1>
+			<p class="text-sm text-muted-foreground">
 				Download your whole archive for safekeeping. The full export can be imported again here to
 				restore everything.
-			</Card.Description>
-		</Card.Header>
-		<Card.Content>
-			<dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
-				<div>
-					<dt class="text-muted-foreground">Tweets</dt>
-					<dd class="font-medium tabular-nums">{formatNumber(stats.tweets)}</dd>
-				</div>
-				<div>
-					<dt class="text-muted-foreground">Accounts</dt>
-					<dd class="font-medium tabular-nums">{formatNumber(stats.accounts)}</dd>
-				</div>
-				<div>
-					<dt class="text-muted-foreground">Media files</dt>
-					<dd class="font-medium tabular-nums">
-						{formatNumber(stats.mediaFiles)} · {formatBytes(stats.mediaBytes)}
-					</dd>
-				</div>
-				{#if stats.first && stats.last}
-					<div class="col-span-2">
-						<dt class="text-muted-foreground">Time span</dt>
-						<dd class="font-medium">
-							{formatDateTime(stats.first)} – {formatDateTime(stats.last)}
-						</dd>
-					</div>
-				{/if}
-			</dl>
-		</Card.Content>
-	</Card.Root>
+			</p>
+		</div>
+		<div class="grid gap-3 sm:grid-cols-2">
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>Full archive</Card.Title>
+					<Card.Description>
+						One zip with all tweets and every media file (about {formatBytes(stats.mediaBytes)}).
+						Use this as your backup.
+					</Card.Description>
+				</Card.Header>
+				<Card.Footer class="mt-auto">
+					<Button
+						href="/api/export/archive.zip"
+						class="max-sm:w-full"
+						download
+						data-sveltekit-reload
+					>
+						<Download aria-hidden="true" />
+						Download zip
+					</Button>
+				</Card.Footer>
+			</Card.Root>
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>Tweets only</Card.Title>
+					<Card.Description>
+						One JSON file with every tweet and account, without media files. Not importable.
+					</Card.Description>
+				</Card.Header>
+				<Card.Footer class="mt-auto">
+					<Button
+						href="/api/export/tweets.json"
+						variant="soft"
+						class="max-sm:w-full"
+						download
+						data-sveltekit-reload
+					>
+						<Download aria-hidden="true" />
+						Download JSON
+					</Button>
+				</Card.Footer>
+			</Card.Root>
+		</div>
+	</section>
 
-	<div class="grid gap-4 sm:grid-cols-2">
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Full archive</Card.Title>
-				<Card.Description>
-					One zip with all tweets and every media file (about {formatBytes(stats.mediaBytes)}). Use
-					this as your backup.
-				</Card.Description>
-			</Card.Header>
-			<Card.Footer>
-				<Button href="/api/export/archive.zip" download data-sveltekit-reload>
-					<Download aria-hidden="true" />
-					Download zip
-				</Button>
-			</Card.Footer>
-		</Card.Root>
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Tweets only</Card.Title>
-				<Card.Description>
-					One JSON file with every tweet and account, without media files. Not importable.
-				</Card.Description>
-			</Card.Header>
-			<Card.Footer>
-				<Button href="/api/export/tweets.json" variant="outline" download data-sveltekit-reload>
-					<Download aria-hidden="true" />
-					Download JSON
-				</Button>
-			</Card.Footer>
-		</Card.Root>
-	</div>
+	<section class="flex flex-col gap-3">
+		<div class="flex flex-wrap items-baseline gap-x-2">
+			<h2 class="text-base font-semibold">Overview</h2>
+			{#if stats.first && stats.last}
+				<p class="text-xs text-muted-foreground">
+					<span class="sr-only">Time span:</span>
+					{formatDateTime(stats.first)} – {formatDateTime(stats.last)}
+				</p>
+			{/if}
+		</div>
+		<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+			<StatCard label="Tweets" value={formatNumber(stats.tweets)} />
+			<StatCard label="Accounts" value={formatNumber(stats.accounts)} />
+			<StatCard
+				class="col-span-2"
+				label={`Media files · ${formatBytes(stats.mediaBytes)}`}
+				value={formatNumber(stats.mediaFiles)}
+			/>
+		</div>
+	</section>
 </div>
