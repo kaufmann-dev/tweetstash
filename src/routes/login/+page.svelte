@@ -17,21 +17,26 @@
 	async function signIn() {
 		starting = true;
 		startFailed = false;
-		const { error } = await authClient.signIn.social({
-			provider: OIDC_PROVIDER_ID,
-			callbackURL: data.redirectTo,
-			errorCallbackURL: `${resolve('/login')}?error=1`
-		});
-		if (error) {
+		try {
+			const { error } = await authClient.signIn.social({
+				provider: OIDC_PROVIDER_ID,
+				callbackURL: data.redirectTo,
+				errorCallbackURL: `${resolve('/login')}?error=1`
+			});
+			startFailed = error !== null;
+		} catch {
 			startFailed = true;
-			starting = false;
 		}
+		if (startFailed) starting = false;
 	}
 </script>
 
 <svelte:head>
 	<title>Sign in · Tweetstash</title>
 </svelte:head>
+
+<!-- Going back from the identity provider can restore this page with the button still disabled. -->
+<svelte:window onpageshow={() => (starting = false)} />
 
 <div class="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10">
 	<Card.Root class="w-full max-w-sm">
