@@ -34,22 +34,21 @@ Requires Node 26, pnpm 12, and Podman.
    ```
 
    Fill in the values described in [Configuration](#configuration). For local development use
-   `DATABASE_URL="postgres://postgres:postgres@localhost:5432/tweetstash"` and
+   `DATABASE_URL="postgres://postgres:postgres@localhost:5441/tweetstash"` and
    `ORIGIN="http://localhost:5173"`.
 
-2. Start PostgreSQL and create the database:
+2. Start PostgreSQL:
 
    ```bash
-   podman run --name postgres-sveltekit \
+   podman run --name tweetstash-postgres \
      --env POSTGRES_PASSWORD=postgres \
-     --publish 5432:5432 \
-     --volume postgres-sveltekit-data:/var/lib/postgresql/data \
+     --env POSTGRES_DB=tweetstash \
+     --publish 5441:5432 \
+     --volume tweetstash-postgres-data:/var/lib/postgresql \
      --detach postgres:18-alpine
-   podman exec postgres-sveltekit createdb -U postgres tweetstash
    ```
 
-   If the `postgres-sveltekit` container already exists, run `podman start postgres-sveltekit`
-   instead of `podman run`.
+   Restart the existing container later with `podman start tweetstash-postgres`.
 
 3. Start the app. Pending database migrations are applied automatically when the server starts.
 

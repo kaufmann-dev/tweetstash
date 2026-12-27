@@ -267,7 +267,7 @@ Avoid these legacy Svelte features in new or refactored code:
 
 ## Local Database and Deployment
 
-- **Database**: Use the `tweetstash` database in the manually managed Podman PostgreSQL container `postgres-sveltekit`, which other projects share; never use or drop its other databases. Treat production database provisioning as separate infrastructure.
+- **Database**: Use the project's own Podman PostgreSQL container `tweetstash-postgres` (port 5441, database `tweetstash`) for local development. Treat production database provisioning as separate infrastructure.
 - **Debugging**: Keep deployment fixes scoped to the exact failing layer. Identify the failing command first in Coolify or Railpack before fixing it.
 
 For Coolify and Railpack:
