@@ -70,6 +70,8 @@ export async function appendChunk(id: string, offset: number, chunk: Uint8Array)
 	if (run.status !== 'uploading') error(409, 'This upload is no longer accepting data.');
 	const path = uploadPath(id);
 	const received = (await stat(path).catch(() => null))?.size ?? 0;
+	// A repeated chunk: it was stored, but the response got lost and the browser tried again.
+	if (offset + chunk.byteLength === received) return received;
 	if (offset !== received) error(409, `Expected offset ${received}.`);
 	if (received + chunk.byteLength > run.size) error(400, 'The upload is larger than announced.');
 	await appendFile(path, chunk);
