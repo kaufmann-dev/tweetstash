@@ -125,8 +125,8 @@ Set these variables in `.env` for development and in the deployment environment 
 | `DATA_DIR`           | No         | Directory for media files and in-progress uploads; defaults to `./data`                                     |
 | `BODY_SIZE_LIMIT`    | Production | Maximum request body for `node build`; must exceed the 8 MiB upload chunks, e.g. `16M`                      |
 
-The OIDC discovery document is fetched when the server starts. If the provider is unreachable at
-that moment, sign-in stays unavailable until the app is restarted.
+If the identity provider is unreachable, sign-in fails until it is back; the app does not need a
+restart.
 
 ## Development
 
