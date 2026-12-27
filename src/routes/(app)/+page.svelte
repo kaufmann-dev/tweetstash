@@ -315,7 +315,7 @@
 				{#each KIND_FILTERS as kind (kind)}
 					<ToggleGroup.Item
 						value={kind}
-						class="px-3 data-[state=on]:bg-background dark:data-[state=on]:bg-input"
+						class="px-1.5 data-[state=on]:bg-background sm:px-3 dark:data-[state=on]:bg-input"
 					>
 						{KIND_LABELS[kind]}
 					</ToggleGroup.Item>
@@ -336,7 +336,7 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2">
-			<div class="flex items-center gap-1.5">
+			<div class="flex min-w-0 items-center gap-1.5">
 				<Input
 					type="date"
 					class="w-auto"
