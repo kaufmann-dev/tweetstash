@@ -222,7 +222,7 @@ Avoid these legacy Svelte features in new or refactored code:
 
 - **Authentication**: Check current Better Auth documentation before implementing providers, plugins, adapters, session handling, or account flows.
   - Every route except `/login` and `/api/auth/*` requires a session (`handleAccess` in `src/hooks.server.ts`). Still call `requireUser()` from `#lib/server/require-user.ts` at the start of every remote function, `+server.ts` handler, and protected server load.
-  - Sessions last seven days with `disableSessionRefresh`; sign-out uses RP-initiated logout. Admission is the identity provider's policy; do not add user allowlists.
+  - Sessions last 30 days with `disableSessionRefresh`; sign-out uses RP-initiated logout. Admission is the identity provider's policy; do not add user allowlists.
   - _Server_: `export const auth = betterAuth({ ... });`
   - _Setup_: `sv` generated the server instance in `#lib/server/auth.ts` and the session hook in `src/hooks.server.ts`. Extend those files instead of creating new ones.
   - _Hook_: `return svelteKitHandler({ event, resolve, auth, building });` with `building` from `$app/env`.

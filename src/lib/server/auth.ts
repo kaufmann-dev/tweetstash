@@ -18,8 +18,8 @@ export const auth = betterAuth({
 	secret: BETTER_AUTH_SECRET,
 	database: drizzleAdapter(db, { provider: 'pg' }),
 	emailAndPassword: { enabled: false },
-	// Sessions end seven days after sign-in and are never extended.
-	session: { expiresIn: 60 * 60 * 24 * 7, disableSessionRefresh: true },
+	// Sessions end 30 days after sign-in and are never extended.
+	session: { expiresIn: 60 * 60 * 24 * 30, disableSessionRefresh: true },
 	plugins: [
 		// Single-user app: the identity provider's access policy decides who may sign in.
 		// PKCE (S256) and client_secret_post are the plugin defaults.

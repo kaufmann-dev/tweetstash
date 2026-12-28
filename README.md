@@ -148,7 +148,7 @@ restart.
 
 Every page except `/login` requires a session. The login screen starts an OIDC Authorization
 Code flow with PKCE against Pocket ID through Better Auth's generic OAuth plugin; the resulting
-server-side session lasts seven days and is never extended.
+server-side session lasts 30 days and is never extended.
 
 Signing out also ends the Pocket ID session. This is a single-user app, so restrict access in the
 Pocket ID client.
