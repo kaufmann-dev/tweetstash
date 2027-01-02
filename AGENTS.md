@@ -217,6 +217,9 @@ Avoid these legacy Svelte features in new or refactored code:
 - The sticky header is 56px high. `HEADER_HEIGHT` and `scroll-mt-16` on the timeline and `top-14` in `timeline-scrubber.svelte` depend on it; change them together.
 - `src/error.html` cannot load the theme, so it repeats the neutral accent's values.
 - ESLint checks `src/lib/components/ui`, including customized components. Keep exceptions limited to the stock Button link forwarding and ChartTooltip callback parameter; do not ignore the directory or disable unrelated rules.
+- The iPhone Home Screen app needs `scope: "/"` in `static/manifest.webmanifest` (else Safari's bars
+  appear on other pages), and `#status-bar-color` without the `black-translucent` status bar style (else
+  iOS blurs the top). Its PNG icons use the dark theme's logo color, because iOS also puts it on black.
 
 ## Backend and Services
 
